@@ -1,0 +1,16 @@
+name: Verify proposed matrix
+on: [push, workflow_dispatch]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python matrix.py > proposed-matrix.json
+      - run: python -c "import json; m=json.load(open('proposed-matrix.json')); assert len(m)==20; assert len({tuple(sorted(x.items())) for x in m})==20; assert all(not (x['browser']=='Safari' and x['os']=='Windows') for x in m)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: proposed-matrix
+          path: proposed-matrix.json
